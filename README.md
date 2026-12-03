@@ -17,7 +17,7 @@ python3 experiments/queue_latency.py
 | 30 ms | 0 | — | 41.7 ms |
 | 450 ms | 5 | 250.0 ms | 250.0 ms |
 
-这是独立的离线队列模拟。原版 RTC、完整数据导出和真机执行需要各自验证。[实验模型、输出与边界](experiments/README.md)
+这是独立的离线队列模拟。[查看模型与边界](experiments/README.md) · [继续读 FR3 调度源码验证](experiments/rollout-case.md)
 
 ## 项目做什么
 

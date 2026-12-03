@@ -10,7 +10,7 @@
 - 每次只展开一个环节，先讲场景、输入和输出，再读少量源码，最后做一个离线小练习。
 - 学习顺序：项目全景 → 人如何遥操作 → 录制保存什么 → 模型输入输出 → 动作如何执行 → 控制权与接管 → 延迟与故障定位。
 - 当前学习反馈：缺少整体上下文时，owner/token 的代码题难以理解。这是教学节奏调整依据，不记录为知识错误。
-- GitHub 展示仓库：[colorHur/fr3-pi05-deployment-notes](https://github.com/colorHur/fr3-pi05-deployment-notes)，公开。后续将课程进展同步到展示仓库。
+- GitHub 展示仓库：[colorHur/fr3-pi05-deployment-lab](https://github.com/colorHur/fr3-pi05-deployment-lab)，公开。后续将课程进展同步到展示仓库。
 - 展示首页源文件：[README](README.md)。同步时保留源码阅读、离线运行、学习者复述三种证据的区别。
 
 ## 第零课 · 项目全景
