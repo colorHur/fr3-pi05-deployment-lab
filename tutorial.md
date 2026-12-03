@@ -2,16 +2,7 @@
 
 ## 在哪里打开
 
-在源码项目里，文件位于 `docs/fr3_portfolio/tutorial.md`。下列命令可在本机直接复制执行：
-
-```bash
-cd /run/media/hty/NEW/reactive_diffusion_policy
-less docs/fr3_portfolio/tutorial.md
-```
-
-在 `less` 中按 `q` 回到 shell。想用 VS Code 看图和表格，在同一目录运行 `code docs/fr3_portfolio/tutorial.md`，再按 `Ctrl+Shift+V` 打开 Markdown 预览。若整个项目已经在 VS Code 中打开，也可按 `Ctrl+P` 后输入 `docs/fr3_portfolio/tutorial.md`。
-
-GitHub 展示仓库将这份教程放在首页同级的 `tutorial.md`。要运行下面的源码搜索命令，请回到本机的 FR3 源码项目。
+当前文件可以直接在 GitHub 阅读。[公开队列实验](experiments/README.md) 可在本仓库运行。下面的遥操作练习需要另一个本地目录：包含 FR3 扩展、`teleop.py` 和 `tools/start_teleop_collection.sh` 的原项目工作区。
 
 每节课从一个可观察的问题开始：找到入口，追踪一个数据变化，先写预测，再离线验证。源码阅读、手算和程序运行分别记录，便于回查结论是怎么来的。
 
@@ -31,12 +22,12 @@ GitHub 展示仓库将这份教程放在首页同级的 `tutorial.md`。要运�
 ### 1. 用终端进入源码根目录
 
 ```bash
-cd /run/media/hty/NEW/reactive_diffusion_policy
+cd "/path/to/reactive_diffusion_policy"
 pwd
 test -f teleop.py && test -f tools/start_teleop_collection.sh && echo "源码目录正确"
 ```
 
-应看到两行：当前仓库的绝对路径，以及「源码目录正确」。在其他电脑上，把第一行路径替换成自己的源码目录。检查通过后可运行 `code .` 在 VS Code 打开整个目录。也可以继续用 shell 完成本节。
+应看到两行：当前仓库的绝对路径，以及「源码目录正确」。把第一行的示例路径替换成自己的源码目录。检查通过后可运行 `code .` 在 VS Code 打开整个目录。也可以继续用 shell 完成本节。
 
 ### 2. 找到数据从哪里来、最后交给谁
 
