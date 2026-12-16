@@ -2,7 +2,7 @@
 
 我在 Franka FR3 上跑通了从 Quest 示教采集到 π0.5 自主操作的闭环。部署中最棘手的问题是动作连续性。控制线程每 **41.7 ms** 就要发一次目标，策略服务一次推理却可能跨越多个控制周期。这个项目记录了我如何接入观测和动作、排查队列断流，并用调度日志验证补队列策略。
 
-[系统架构](architecture.md) · [调度实验](experiments/README.md) · [遥操作映射](tutorial.md) · [控制权与接管](fr3_interview_handbook.md)
+[三个离线实验](fr3_lab/README.md) · [系统架构](architecture.md) · [调度实验](experiments/README.md) · [遥操作映射](tutorial.md) · [控制权与接管](fr3_interview_handbook.md)
 
 ## Quest 3 遥操作示教
 
@@ -31,6 +31,25 @@ flowchart LR
 - **策略接入**　用末端位置、旋转矩阵前两列和夹爪宽度构造 10 维状态。将模型返回的平移、旋转增量和绝对夹爪宽度转换为机器人目标。
 - **执行与接管**　推理线程生成下一段动作，执行线程按周期分发并维持控制权租约。Quest 接管后，机器人服务拒绝旧租约上的模型指令。
 
+## 三个可独立运行的部署实验
+
+用合成输入复现采集、策略接入和控制权切换中的边界情况。无需 ROS 2、GPU 或机械臂。[安装、复现命令与结果解读](fr3_lab/README.md)
+
+| 问题 | 离线实验结果 | 核心代码 |
+| --- | --- | --- |
+| 24 Hz 录制能拿到多少独立帧？ | 18.75 Hz 触觉源在 10 秒内输出 240 次快照，其中 53 次复用前帧 | [时间戳采样器](fr3_lab/latest_message_sampler.py) |
+| 数据集动作能否还原下一帧？ | 两段轨迹回放通过，第一段改用错误的右乘后偏差 1.368° | [状态与动作编码](fr3_lab/pose_codec.py) · [积分器](fr3_lab/action_adapter.py) |
+| Quest 接管后旧指令是否有效？ | 抢占后旧令牌立即失效，重新申请也不会恢复旧令牌 | [控制权租约](fr3_lab/control_lease.py) |
+
+```bash
+python3 -m fr3_lab.demos.sampling
+python3 -m fr3_lab.demos.lease
+# 位姿实验需要 NumPy 和 SciPy，建议在虚拟环境内安装
+python3 -m pip install -r fr3_lab/requirements.txt
+python3 -m fr3_lab.demos.pose
+python3 -m unittest discover -s fr3_lab/tests -v
+```
+
 ## 450 ms 推理延迟下，怎样避免动作断流？
 
 我在 FR3 的 RTC（Real-Time Chunking）调度器中注入固定延迟，分别改变预测长度和初始延迟估计。**固定 32 步时，把初始估计从 30 ms 调到 450 ms，最大分发间隔的中位数从 250.0 ms 降至 42.0 ms。** 每组 6 次，使用离线客户端，执行频率 24 Hz。
@@ -48,7 +67,7 @@ flowchart LR
 
 **为什么 41.8 ms 那组反而提前退出？** 提前补队列解决了第一处空档，但 16 步动作块扣掉已执行的前缀后，剩余动作仍然覆盖不了下一轮推理。定位这种故障需要同时看分发间隔和退出原因。[逐步还原日志](experiments/README.md#为什么短间隔也会提前退出)
 
-## 本地复算
+## 本地复算 RTC 日志
 
 克隆后在仓库根目录运行，只需 Python 3.10+ 标准库。
 
