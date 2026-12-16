@@ -4,6 +4,14 @@
 
 [系统架构](architecture.md) · [调度实验](experiments/README.md) · [遥操作映射](tutorial.md) · [控制权与接管](fr3_interview_handbook.md)
 
+## Quest 3 遥操作示教
+
+[![FR3 拉开抽屉、抓起红色物体并放入抽屉，点击查看遥操作视频](media/quest-teleop.jpg)](https://raw.githubusercontent.com/colorHur/fr3-pi05-deployment-lab/main/media/quest-teleop.mp4)
+
+[▶ 播放示教短片](https://raw.githubusercontent.com/colorHur/fr3-pi05-deployment-lab/main/media/quest-teleop.mp4) · 36.5 秒 · 2 倍速 · 无声 · [下载 MP4](media/quest-teleop.mp4?raw=1)
+
+这段录像展示我用 Quest 3 控制 FR3 完成一次抽屉收纳。**00:09** 开始对准物体，**00:17** 提起并调整姿态，**00:26** 将物体放入抽屉，**00:31** 推回抽屉。抓取后转向的过程适合对照[手柄到末端的位姿映射](tutorial.md)理解。
+
 ## 真机部署
 
 ```mermaid
