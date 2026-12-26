@@ -108,3 +108,7 @@ FR3 端收到双 RGB、提示词和 10 维状态。状态拼接为位置 3 维�
 ## 一手资料与阅读顺序
 
 先读 [OpenPI 的 π0.5 说明](https://github.com/Physical-Intelligence/openpi) 和 [论文](https://arxiv.org/abs/2504.16054) 理解整体任务。再对照 [LeRobot 推理入口](https://github.com/huggingface/lerobot/blob/main/src/lerobot/policies/pi05/modeling_pi05.py) 的 embed_suffix、denoise_step 与 [PiGemma 层](https://github.com/huggingface/lerobot/blob/main/src/lerobot/policies/pi_gemma.py)。最后读 [PyTorch CUDA Graph 文档](https://docs.pytorch.org/docs/stable/notes/cuda.html#cuda-graphs) 和 [SDPA 接口](https://docs.pytorch.org/docs/stable/generated/torch.nn.functional.scaled_dot_product_attention.html)，回到本项目核对计时和缓存生命周期。
+
+## 进阶阅读 · 如何让模型误差和执行误差对得上
+
+接着读[两段速度投影的推导](heads.md)，重点看第二段为什么使用学生实际生成的中点。再读[真实开环误差分解](../openloop/README.md)，比较每步独立 MSE 和整段累计位移误差。两者的联系是前一步的输出会影响后续结果，区别是积分时间索引控制噪声到动作的生成，动作步索引对应机器人未来要执行的时间。教师的第 5 次积分与 FR3 第 5 个控制周期没有一一对应关系。

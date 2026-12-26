@@ -2,7 +2,7 @@
 
 我在 Franka FR3 上跑通了从 Quest 示教采集到 π0.5 自主操作的闭环。部署中最棘手的问题是动作连续性。控制线程每 **41.7 ms** 就要发一次目标，策略服务一次推理却可能跨越多个控制周期。这个项目记录了我如何接入观测和动作、排查队列断流，并用调度日志验证补队列策略。
 
-[π0.5 推理与蒸馏](experiments/pi05/README.md) · [三个离线实验](fr3_lab/README.md) · [系统架构](architecture.md) · [调度实验](experiments/README.md) · [遥操作映射](tutorial.md) · [控制权与接管](fr3_interview_handbook.md)
+[分段蒸馏](experiments/pi05/heads.md) · [开环诊断](experiments/openloop/README.md) · [三个离线实验](fr3_lab/README.md) · [系统架构](architecture.md) · [调度实验](experiments/README.md) · [遥操作映射](tutorial.md) · [控制权与接管](fr3_interview_handbook.md)
 
 ## Quest 3 遥操作示教
 
@@ -31,23 +31,29 @@ flowchart LR
 - **策略接入**　用末端位置、旋转矩阵前两列和夹爪宽度构造 10 维状态。将模型返回的平移、旋转增量和绝对夹爪宽度转换为机器人目标。
 - **执行与接管**　推理线程生成下一段动作，执行线程按周期分发并维持控制权租约。Quest 接管后，机器人服务拒绝旧租约上的模型指令。
 
-## π0.5 动作专家 · 6 GB 显存下的推理优化与蒸馏
+## π0.5 动作专家 · 分段蒸馏与推理优化
 
-执行线程关心下一块动作何时到达。为了分清耗时来自哪里，我把 π0.5 的动作专家单独取出，在 RTX 3060 Laptop 上测量相同输入的不同执行方式，再检验减少采样步数带来的误差。
+**能把十次速度场求值压到两次吗？** 我用公开 π0.5 Base 的动作专家，把教师的十步积分拆成两段，为两个时间点分别拟合输出层。第二段在学生自己产生的中点上学习，推理时无需教师。为隔离动作专家的计算，实验使用合成 KV 前缀和 50 × 32 内部动作块。
 
-| 问题 | 实测结果 | 证据 |
+| 对照 | 结果 | 复现 |
 | --- | --- | --- |
-| 保留 10 步，能省多少时间？ | 64 token 前缀下，CUDA Graph 将 P50 从 **109.17 降到 58.96 ms**。576 token 下为 109.24 → 62.30 ms。 | [逐次计时与验证](experiments/pi05/README.md#推理延迟) |
-| 只采两步，能补回多少误差？ | 在 576 token 的新输入上，混合长度训练加长度条件将两步输出相对十步教师的 MSE 从 **0.070041 降到 0.038819**。短前缀专用模型在短输入上仍占优。 | [分布变化与消融](experiments/pi05/README.md#残差蒸馏) |
+| 两步分段蒸馏 vs. 两步末端 MLP | 三种前缀长度下，对十步教师的 MSE 降低 **20.72%–47.68%**。短前缀上原始五步仍更准。 | [三组训练种子与中点替换](experiments/pi05/heads.md) |
+| 分段两步 vs. 原始十步 | 576 token、batch 1，同轮常规执行的动作专家 P50 从 **121.58 降至 24.48 ms**。 | [训练与计时源码](experiments/pi05/distill_heads.py) |
+| 保持十步，只改变执行方式 | 64 token 下 CUDA Graph 将 P50 从 109.17 降至 58.96 ms，五组配对输入输出一致。 | [配对计时](experiments/pi05/README.md#推理延迟) |
 
-两项实验使用公开 π0.5 Base 动作专家权重和合成 KV 前缀。计时覆盖动作专家，误差在 50 × 32 内部动作空间计算。下方的 FR3 调度实验则使用 24 Hz、7 维动作和可控的延迟注入。
+[技术讲义](experiments/pi05/lecture.md) · [面试追问](experiments/pi05/interview.md) · [初版残差校正与复现](experiments/pi05/README.md)
+
+## 真实开环验证 · 动作块越往后，误差怎样累积？
+
+我在[外部公开的 186 个验证窗口](https://github.com/wtzizi/pi05-franka-deployment/blob/6be4c96694d914137ef83b00c627e2452aef055b/evaluation/data/openloop.npz)上独立分析了末端位姿和夹爪事件。第 8 步有 26 个窗口的位置误差超过 10 mm，第 16 步增至 80 个。8 个夹爪切换窗口有 3 个未在窗口内触发。该数据只用于诊断原预测，未用于上面的蒸馏训练或学生评测。
+
+[误差分解、切换时差和 DCT 压缩](experiments/openloop/README.md) · [逐步统计](experiments/openloop/results.json)
 
 ```bash
-# Python 3.10+ 标准库即可复算延迟分位数、配对误差和改善次数
+# Python 3.10+ 标准库，复算两轮实验
+python3 experiments/pi05/summarize_heads.py
 python3 experiments/pi05/audit.py
 ```
-
-[实验全记录与 GPU 复现](experiments/pi05/README.md) · [中文讲义](experiments/pi05/lecture.md) · [面试追问](experiments/pi05/interview.md)
 
 ## 三个可独立运行的部署实验
 

@@ -1,6 +1,6 @@
-# π0.5 动作专家在 RTX 3060 上的推理优化与残差蒸馏
+# π0.5 动作专家的推理优化与残差蒸馏
 
-[返回 FR3 项目](../../README.md) · [中文技术讲义](lecture.md) · [面试追问与案例](interview.md) · [复算脚本](audit.py)
+[进阶实验 · 分段蒸馏](heads.md) · [真实窗口诊断](../openloop/README.md) · [返回 FR3 项目](../../README.md) · [中文技术讲义](lecture.md) · [面试追问与案例](interview.md) · [复算脚本](audit.py)
 
 **两个问题，两个对照。** 保留十步积分，能否通过减少 GPU 调度开销提速？只做两步积分，能否用小网络预测少走八步造成的偏差？
 
@@ -21,7 +21,7 @@ python3 -m unittest discover -s experiments/pi05 -p 'test_*.py' -v
 
 ## 推理延迟
 
-**第一轮逐项改变实现。** RTX 3060 Laptop 6 GB，PyTorch 2.11.0+cu128，batch 1，64 个合成前缀 token。单组固定输入预热 3 次，FP32 计 10 次，其余 20 次。每次等待 GPU 完成。表中显存为当时 PyTorch 已分配峰值，可能包含其他存活张量。
+**第一轮逐项改变实现。** batch 1，64 个合成前缀 token。单组固定输入预热 3 次，FP32 计 10 次，其余 20 次。每次等待 GPU 完成。表中显存为当时 PyTorch 已分配峰值，可能包含其他存活张量。
 
 | 实现 | P50 / P95 (ms) | 峰值 (MiB) |
 |---|---:|---:|
@@ -65,7 +65,7 @@ python3 -m unittest discover -s experiments/pi05 -p 'test_*.py' -v
 
 ## GPU 复现
 
-参考环境为 Linux、Python 3.11、CUDA 版 PyTorch 2.11.0 和 NumPy 1.26.4。按 [PyTorch 安装说明](https://pytorch.org/get-started/locally/) 选择与驱动兼容的 CUDA wheel。先阅读[模型页的使用条款](https://huggingface.co/lerobot/pi05_base)。脚本直接请求公开文件的指定字节范围，需支持 HTTP Range 的网络环境。默认缓存位于 `~/.cache/fr3-pi05-expert/22c30e5b`，下载约 1.72 GB，按本次记录的 [SHA-256 清单](part-sha256.json) 核验分段。仓库仅发布代码和测量数据。
+本次复现硬件为 RTX 3060 Laptop 6 GB。参考环境为 Linux、Python 3.11、CUDA 版 PyTorch 2.11.0 和 NumPy 1.26.4。按 [PyTorch 安装说明](https://pytorch.org/get-started/locally/) 选择与驱动兼容的 CUDA wheel。先阅读[模型页的使用条款](https://huggingface.co/lerobot/pi05_base)。脚本直接请求公开文件的指定字节范围，需支持 HTTP Range 的网络环境。默认缓存位于 `~/.cache/fr3-pi05-expert/22c30e5b`，下载约 1.72 GB，按本次记录的 [SHA-256 清单](part-sha256.json) 核验分段。仓库仅发布代码和测量数据。
 
 ```bash
 cd experiments/pi05
