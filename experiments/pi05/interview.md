@@ -1,5 +1,7 @@
 # π0.5 推理优化与蒸馏 · 面试追问手册
 
+[真实视频条件下的蒸馏与加速实验](visual_trajectory/README.md) · [SO(3) 轨迹验证](visual_trajectory/TRAJECTORY.md)
+
 [结果与复现](README.md) · [技术讲义](lecture.md) · [控制权与接管](../../fr3_interview_handbook.md)
 
 这些追问按本项目的实验设计整理。回答时先明确输入、基线和指标，再说明做了哪一项改动。下面的数字都能从仓库内的记录复算。

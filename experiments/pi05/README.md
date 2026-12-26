@@ -1,5 +1,7 @@
 # π0.5 动作专家的推理优化与残差蒸馏
 
+[视频条件蒸馏、CUDA Graph 与轨迹压缩](visual_trajectory/README.md) · [复算实测数据](visual_trajectory/REPRODUCE.md)
+
 [进阶实验 · 分段蒸馏](heads.md) · [真实窗口诊断](../openloop/README.md) · [返回 FR3 项目](../../README.md) · [中文技术讲义](lecture.md) · [面试追问与案例](interview.md) · [复算脚本](audit.py)
 
 **两个问题，两个对照。** 保留十步积分，能否通过减少 GPU 调度开销提速？只做两步积分，能否用小网络预测少走八步造成的偏差？

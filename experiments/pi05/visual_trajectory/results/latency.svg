@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="328" viewBox="0 0 1000 328" role="img" aria-labelledby="title desc">
+<title id="title">π0.5 动作采样 P95 与教师拟合误差</title>
+<desc id="desc">相同的图像前缀缓存下，CUDA Graph 十步、五步和蒸馏两步的 P95 分别为 67.82、34.60 和 13.94 毫秒。</desc>
+<rect width="1000" height="328" rx="14" fill="#f6f8fa"/>
+<g font-family="system-ui, sans-serif" fill="#172f47">
+<text x="28" y="36" font-size="21" font-weight="700" fill="#253f56" text-anchor="start">动作采样 P95（ms）</text>
+<rect x="485" y="23" width="20" height="11" rx="3" fill="#93a7b9"/>
+<text x="514" y="35" font-size="15" font-weight="400" fill="#253f56" text-anchor="start">普通执行</text>
+<rect x="640" y="23" width="20" height="11" rx="3" fill="#087e79"/>
+<text x="669" y="35" font-size="15" font-weight="400" fill="#253f56" text-anchor="start">CUDA Graph</text>
+<text x="891" y="35" font-size="16" font-weight="600" fill="#253f56" text-anchor="middle">教师 MSE</text>
+<text x="28" y="95" font-size="17" font-weight="600" fill="#253f56" text-anchor="start">十步教师</text>
+<rect x="162" y="69" width="558.628" height="15" rx="3" fill="#93a7b9"/>
+<text x="730" y="82" font-size="15" font-weight="600" fill="#253f56" text-anchor="start">114.71</text>
+<rect x="162" y="93" width="330.299" height="15" rx="3" fill="#087e79"/>
+<text x="501" y="106" font-size="15" font-weight="600" fill="#253f56" text-anchor="start">67.82</text>
+<text x="891" y="95" font-size="17" font-weight="600" fill="#253f56" text-anchor="middle">参考</text>
+<text x="28" y="168" font-size="17" font-weight="600" fill="#253f56" text-anchor="start">原生五步</text>
+<rect x="162" y="142" width="284.381" height="15" rx="3" fill="#93a7b9"/>
+<text x="455" y="155" font-size="15" font-weight="600" fill="#253f56" text-anchor="start">58.39</text>
+<rect x="162" y="166" width="168.508" height="15" rx="3" fill="#087e79"/>
+<text x="374" y="179" font-size="15" font-weight="600" fill="#253f56" text-anchor="start">34.60</text>
+<text x="891" y="168" font-size="17" font-weight="600" fill="#253f56" text-anchor="middle">0.000153</text>
+<text x="28" y="241" font-size="17" font-weight="600" fill="#253f56" text-anchor="start">蒸馏两步</text>
+<rect x="162" y="215" width="118.775" height="15" rx="3" fill="#93a7b9"/>
+<text x="290" y="228" font-size="15" font-weight="600" fill="#253f56" text-anchor="start">24.39</text>
+<rect x="162" y="239" width="67.869" height="15" rx="3" fill="#087e79"/>
+<text x="239" y="252" font-size="15" font-weight="600" fill="#253f56" text-anchor="start">13.94</text>
+<text x="891" y="241" font-size="17" font-weight="600" fill="#253f56" text-anchor="middle">0.000399</text>
+<path d="M364.92 56V267" stroke="#ad5926" stroke-width="2" stroke-dasharray="4 4"/>
+<text x="373" y="284" font-size="14" font-weight="600" fill="#9d461b" text-anchor="start">24 Hz 单周期 41.67 ms</text>
+<text x="28" y="311" font-size="15" font-weight="400" fill="#536b7d" text-anchor="start">固定批量 1  ·  8 组输入轮换  ·  每种模式 36 次  ·  计时从图像 KV 就绪开始，不含视觉编码与通信</text>
+</g></svg>

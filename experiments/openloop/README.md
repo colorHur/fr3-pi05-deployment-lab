@@ -1,5 +1,7 @@
 # 186 个开环窗口 · 动作误差如何累积
 
+[后续实验](../pi05/visual_trajectory/TRAJECTORY.md)用仿真演示训练时间编码器，再在这 186 个窗口上检查位置、旋转与实际字节数。
+
 [返回项目](../../README.md) · [分析源码](analyze.py) · [聚合结果](results.json) · [独立的动作专家蒸馏](../pi05/heads.md)
 
 数据来自 [wtzizi/pi05-franka-deployment 的公开评测归档](https://github.com/wtzizi/pi05-franka-deployment/blob/6be4c96694d914137ef83b00c627e2452aef055b/evaluation/data/openloop.npz)。沿用[原评测定义](https://github.com/wtzizi/pi05-franka-deployment/blob/6be4c96694d914137ef83b00c627e2452aef055b/docs/evaluation.md)，分析 step 11400 在 91 个笔任务窗口和 95 个胶带任务窗口中的预测。每个窗口含 16 步，合计 2,976 个动作位置。原项目曾用验证集选模。缺少回合 ID，窗口可能相关，不能当作 186 次独立任务，也没有用这些窗口训练模型。

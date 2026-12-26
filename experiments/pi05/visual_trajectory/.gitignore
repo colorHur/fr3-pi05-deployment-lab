@@ -1,0 +1,11 @@
+*.mp4
+*.hdf5
+*.npz
+*.pt
+*.bin
+*.log
+tokenizer.model
+header.json
+heads/
+tokrows/
+.mpl/
