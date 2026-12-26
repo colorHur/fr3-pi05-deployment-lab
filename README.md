@@ -2,7 +2,7 @@
 
 我在 Franka FR3 上跑通了从 Quest 示教采集到 π0.5 自主操作的闭环。部署中最棘手的问题是动作连续性。控制线程每 **41.7 ms** 就要发一次目标，策略服务一次推理却可能跨越多个控制周期。这个项目记录了我如何接入观测和动作、排查队列断流，并用调度日志验证补队列策略。
 
-[三个离线实验](fr3_lab/README.md) · [系统架构](architecture.md) · [调度实验](experiments/README.md) · [遥操作映射](tutorial.md) · [控制权与接管](fr3_interview_handbook.md)
+[π0.5 推理与蒸馏](experiments/pi05/README.md) · [三个离线实验](fr3_lab/README.md) · [系统架构](architecture.md) · [调度实验](experiments/README.md) · [遥操作映射](tutorial.md) · [控制权与接管](fr3_interview_handbook.md)
 
 ## Quest 3 遥操作示教
 
@@ -30,6 +30,24 @@ flowchart LR
 - **示教与数据**　将手柄相对位移映射到机械臂基坐标系，按 24 Hz 采样图像与机器人状态，分块保存轨迹，再离线转换为 LeRobot v3。
 - **策略接入**　用末端位置、旋转矩阵前两列和夹爪宽度构造 10 维状态。将模型返回的平移、旋转增量和绝对夹爪宽度转换为机器人目标。
 - **执行与接管**　推理线程生成下一段动作，执行线程按周期分发并维持控制权租约。Quest 接管后，机器人服务拒绝旧租约上的模型指令。
+
+## π0.5 动作专家 · 6 GB 显存下的推理优化与蒸馏
+
+执行线程关心下一块动作何时到达。为了分清耗时来自哪里，我把 π0.5 的动作专家单独取出，在 RTX 3060 Laptop 上测量相同输入的不同执行方式，再检验减少采样步数带来的误差。
+
+| 问题 | 实测结果 | 证据 |
+| --- | --- | --- |
+| 保留 10 步，能省多少时间？ | 64 token 前缀下，CUDA Graph 将 P50 从 **109.17 降到 58.96 ms**。576 token 下为 109.24 → 62.30 ms。 | [逐次计时与验证](experiments/pi05/README.md#推理延迟) |
+| 只采两步，能补回多少误差？ | 在 576 token 的新输入上，混合长度训练加长度条件将两步输出相对十步教师的 MSE 从 **0.070041 降到 0.038819**。短前缀专用模型在短输入上仍占优。 | [分布变化与消融](experiments/pi05/README.md#残差蒸馏) |
+
+两项实验使用公开 π0.5 Base 动作专家权重和合成 KV 前缀。计时覆盖动作专家，误差在 50 × 32 内部动作空间计算。下方的 FR3 调度实验则使用 24 Hz、7 维动作和可控的延迟注入。
+
+```bash
+# Python 3.10+ 标准库即可复算延迟分位数、配对误差和改善次数
+python3 experiments/pi05/audit.py
+```
+
+[实验全记录与 GPU 复现](experiments/pi05/README.md) · [中文讲义](experiments/pi05/lecture.md) · [面试追问](experiments/pi05/interview.md)
 
 ## 三个可独立运行的部署实验
 
@@ -79,4 +97,4 @@ python3 -m unittest discover -s experiments -p 'test_*.py' -v
 
 第一条命令读取[公开的相对时间戳与队列快照](experiments/data/rtc.json)，第二条用逻辑时钟复现 5 个周期的漏发。要重新注入延迟，可在配有 FR3 扩展的工作区运行[实验入口](experiments/run_rtc_matrix.py)。
 
-采集与机器人系统基于 [Reactive Diffusion Policy](https://github.com/xiaoxiaoxh/reactive_diffusion_policy) 扩展，π0.5 推理由 OpenPI 提供。仓库聚焦部署接口、调度分析与离线验证。
+采集与机器人系统基于 [Reactive Diffusion Policy](https://github.com/xiaoxiaoxh/reactive_diffusion_policy) 扩展，π0.5 推理由 OpenPI 提供。动作专家独立实验使用 [LeRobot π0.5 Base](https://huggingface.co/lerobot/pi05_base) 权重。
