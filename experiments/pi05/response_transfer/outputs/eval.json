@@ -1,0 +1,52 @@
+{
+  "test_seed": 89011,
+  "reps": 3,
+  "frames": 8,
+  "sources": {
+    "quest": [
+      "clean_put",
+      "clean_place",
+      "clean_open",
+      "clean_close",
+      "clean_shut",
+      "clean_pick",
+      "roi_put",
+      "roi_open",
+      "roi_close",
+      "bg_put",
+      "bg_open",
+      "bg_close"
+    ],
+    "pen": [
+      "clean_put",
+      "clean_place",
+      "clean_open",
+      "clean_close",
+      "clean_shut",
+      "clean_pick",
+      "roi_put",
+      "roi_open",
+      "roi_close",
+      "bg_put",
+      "bg_open",
+      "bg_close"
+    ],
+    "sim": [
+      "clean_put",
+      "clean_place",
+      "clean_open",
+      "clean_close",
+      "clean_shut",
+      "clean_pick",
+      "roi_pick",
+      "roi_put",
+      "roi_place",
+      "bg_pick",
+      "bg_put",
+      "bg_place"
+    ]
+  },
+  "direct_checks": 108,
+  "seconds": 163.5246437869996,
+  "peak_mib": 2194.87744140625
+}

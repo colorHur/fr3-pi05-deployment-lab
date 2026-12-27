@@ -1,0 +1,15 @@
+*.pt
+*.bin
+*.html
+*.pyc
+__pycache__/
+tokenizer.model
+quest.mp4
+pen.mp4
+tokrows/
+deps/
+models/
+heads/
+trained/
+outputs/views.jpg
+results2/masks.png

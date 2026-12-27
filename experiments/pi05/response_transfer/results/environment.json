@@ -1,0 +1,15 @@
+{
+  "python": "3.11.17",
+  "torch": "2.11.0+cu128",
+  "cuda_runtime": "12.8",
+  "packages": {
+    "numpy": "1.26.4",
+    "scipy": "1.17.1",
+    "h5py": "3.16.0",
+    "opencv-python": "4.11.0.86",
+    "transformers": "4.41.2",
+    "matplotlib": "3.11.2"
+  },
+  "cuda_device": "NVIDIA GeForce RTX 3060 Laptop GPU",
+  "capacity_MiB": 5780.875
+}

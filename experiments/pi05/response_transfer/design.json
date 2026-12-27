@@ -1,0 +1,12 @@
+{
+  "primary_comparison": "joint vs point, identical six training conditions, same seed, teacher and input",
+  "primary_split": ["quest->pen","pen->quest"],
+  "reference_split": ["quest->quest","pen->pen"],
+  "external_descriptive_only": ["quest->sim","pen->sim"],
+  "primary_metrics": ["clean open-close response relative L2","clean vs ROI put response relative L2","open-close x ROI response relative L2","six condition mean MSE"],
+  "diagnostics": ["other prompts","background","first 6","first 7 channels","per-seed consistency","same-target training-source gap"],
+  "seeds":[81001,81002,81003],
+  "test_seed":89011,
+  "methods":{"point":[0,0,0],"language":[1,0,0],"vision":[0,1,0],"lv":[1,1,0],"joint":[1,1,1],"strong":[4,4,4]},
+  "no_hyperparameter_selection":true
+}

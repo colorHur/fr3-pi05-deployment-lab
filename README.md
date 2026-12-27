@@ -1,11 +1,12 @@
-# Franka FR3 × π0.5｜真机部署、动作蒸馏与实时调度
+# Franka FR3 × π0.5｜真机部署、多模态动作蒸馏与实时调度
 
 我在 Franka FR3 上跑通了从 Quest 3 示教、ROS 2 采集、LeRobot v3 转换到 π0.5 自主执行的链路。部署时，控制线程每 **41.67 ms** 要一个新目标。我从两个方向处理推理延迟，一是减少动作专家的采样步数，二是让异步队列在推理期间持续供给动作。
 
-[真机示教视频](https://raw.githubusercontent.com/colorHur/fr3-pi05-deployment-lab/main/media/quest-teleop.mp4) · [系统架构](architecture.md) · [蒸馏与推理实验](experiments/pi05/visual_trajectory/README.md) · [轨迹压缩](experiments/pi05/visual_trajectory/TRAJECTORY.md) · [RTC 调度日志](experiments/README.md)
+[真机示教视频](https://raw.githubusercontent.com/colorHur/fr3-pi05-deployment-lab/main/media/quest-teleop.mp4) · [系统架构](architecture.md) · [跨视频蒸馏与十种子复核](experiments/pi05/response_transfer/README.md) · [蒸馏与推理实验](experiments/pi05/visual_trajectory/README.md) · [轨迹压缩](experiments/pi05/visual_trajectory/TRAJECTORY.md) · [RTC 调度日志](experiments/README.md)
 
 | 工程问题 | 实测结果 | 查看证据 |
 |---|---|---|
+| 换一段视频，视觉差分还有效吗？ | 两段实拍互换训练与测试，视觉差分相对逐点蒸馏的动作 MSE 分别降低 **7.46%** 和 **3.47%** | [十种子结果](experiments/pi05/response_transfer/outputs/stability.json) · [差分实现](experiments/pi05/response_transfer/distill.py) |
 | 两步采样能保留多少教师信息？ | 相对原生两步，蒸馏后对十步教师的 MSE 降低 **75.8%**，48 个留出画面均改善 | [训练代码](experiments/pi05/visual_trajectory/visual.py) · [逐帧误差](experiments/pi05/visual_trajectory/results/frame_mse.json) |
 | 动作采样能快多少？ | 同为 CUDA Graph，十步到蒸馏两步的 P50 从 **64.39 降至 12.50 ms**，加速 **5.15×** | [计时代码](experiments/pi05/visual_trajectory/replay.py) · [逐次计时](experiments/pi05/visual_trajectory/results/replay.json) |
 | 16 步动作块能压缩到多小？ | 186 个真实验证窗口，载荷 **448 → 112 B**，相对原预测的位置重建 RMSE **0.091 mm** | [编码器](experiments/pi05/visual_trajectory/codec.py) · [18 组对照](experiments/pi05/visual_trajectory/results/codec.json) |
@@ -14,6 +15,7 @@
 在仓库根目录运行以下命令即可复算主要指标。只需 Python 3.10+ 标准库。
 
 ```bash
+python3 experiments/pi05/response_transfer/audit.py
 python3 experiments/pi05/visual_trajectory/audit_results.py
 python3 experiments/analyze_rtc.py
 ```
@@ -26,7 +28,22 @@ python3 experiments/analyze_rtc.py
 
 这段录像展示我用 Quest 3 控制 FR3 完成一次抽屉收纳。**00:09** 开始对准物体，**00:17** 提起并调整姿态，**00:26** 将物体放入抽屉，**00:31** 推回抽屉。抓取后转向的过程适合对照[手柄到末端的位姿映射](tutorial.md)理解。
 
+## 换一段视频，两步学生还能跟上教师吗？
+
+在两段实拍视频上交换训练与测试角色。每次只用源视频中段的 8 帧拟合两个读出头，目标视频整段留出。固定公开 π0.5 基座、单目画面、占位状态和配对噪声，比较三种两步学生。各方法使用相同的六种图文条件，动作误差以十步教师输出的 50 × 32 内部动作块为参照。
+
+| 训练 → 测试 | 逐点蒸馏 MSE | 加视觉差分 | 加视觉、语言与交互差分 |
+|---|---:|---:|---:|
+| Quest → Pen | 0.0008967 | **0.0008298**（↓ 7.46%） | 0.0008346（↓ 6.92%） |
+| Pen → Quest | 0.0005375 | **0.0005189**（↓ 3.47%） | 0.0005287（↓ 1.64%） |
+
+先对十个训练种子的误差取均值，再与逐点蒸馏相比。视觉差分在两个方向分别有 10/10、9/10 个种子改善。联合损失对开关指令的响应更接近教师，但在留出的仿真视频上，初始三个种子的联合版虽然降低了动作 MSE，语言响应误差却分别上升了 1.31% 和 7.44%。这些离线结果无法直接推断闭环任务成功率。
+
+[实验报告与消融](experiments/pi05/response_transfer/README.md) · [训练目标与复现](experiments/pi05/response_transfer/method.md) · [动作窗口加权](experiments/pi05/response_transfer/WINDOWS.md) · [从注意力到动作专家](experiments/pi05/response_transfer/study/讲义.md)
+
 ## 从十步教师到两步学生
+
+下面的实验比较蒸馏与原生采样，使用两段视频内的时间划分。这里的 **75.8%** 以原生两步为基线，与上面跨视频实验的百分比不能相加。
 
 ![三种动作采样方案的 P95、控制周期预算与教师误差](experiments/pi05/visual_trajectory/results/latency.svg)
 

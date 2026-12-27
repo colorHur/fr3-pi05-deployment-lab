@@ -1,0 +1,7 @@
+numpy==1.26.4
+opencv-python==4.11.0.86
+torch==2.11.0
+transformers==4.41.2
+sentencepiece==0.2.1
+matplotlib==3.11.2
+Markdown==3.11.2
