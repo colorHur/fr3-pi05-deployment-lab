@@ -6,6 +6,8 @@
 
 | 工程问题 | 实测结果 | 查看证据 |
 |---|---|---|
+| 在 LIBERO 微调新指令后，其他任务还能做吗？ | 三个本轮未训练任务，原基线 **45/45**，仅动作专家 **132/135**，再加 VLM 末层 **134/135**。两次差异来自同一个抽屉起点 | [LoRA 闭环与保留能力](experiments/pi05/libero/README.md) · [失败回放](experiments/pi05/libero/NOTES.md) |
+| 计入双视角前缀，整次推理能快多少？ | LIBERO 十步采样，增加常驻层、双缓冲预取和动作图重放，单请求 P50 **775.66 → 507.23 ms**，36 对动作逐位相同 | [优化实现](experiments/pi05/libero/runtime/deploy.py) · [分阶段计时](experiments/pi05/libero/evidence/latency.json) |
 | 换一段视频，视觉差分还有效吗？ | 两段实拍互换训练与测试，视觉差分相对逐点蒸馏的动作 MSE 分别降低 **7.46%** 和 **3.47%** | [十种子结果](experiments/pi05/response_transfer/outputs/stability.json) · [差分实现](experiments/pi05/response_transfer/distill.py) |
 | 两步采样能保留多少教师信息？ | 相对原生两步，蒸馏后对十步教师的 MSE 降低 **75.8%**，48 个留出画面均改善 | [训练代码](experiments/pi05/visual_trajectory/visual.py) · [逐帧误差](experiments/pi05/visual_trajectory/results/frame_mse.json) |
 | 动作采样能快多少？ | 同为 CUDA Graph，十步到蒸馏两步的 P50 从 **64.39 降至 12.50 ms**，加速 **5.15×** | [计时代码](experiments/pi05/visual_trajectory/replay.py) · [逐次计时](experiments/pi05/visual_trajectory/results/replay.json) |
@@ -15,10 +17,13 @@
 在仓库根目录运行以下命令即可复算主要指标。只需 Python 3.10+ 标准库。
 
 ```bash
+python3 experiments/pi05/libero/review.py
 python3 experiments/pi05/response_transfer/audit.py
 python3 experiments/pi05/visual_trajectory/audit_results.py
 python3 experiments/analyze_rtc.py
 ```
+
+LIBERO 结果来自单独的仿真任务权重，推理计时从 CPU 收到双视角图像到 CPU 收到动作。下文 **5.15×** 只覆盖另一组实验中前缀已就绪后的采样阶段。两组都不能作为 FR3 实机闭环成功率或整机加速比。[对照设计、合并误差与复现方法](experiments/pi05/libero/README.md)
 
 ## Quest 3 遥操作示教
 

@@ -1,0 +1,125 @@
+{
+  "drawer_5": {
+    "base": {
+      "steps": 109,
+      "success": true,
+      "max_replay_error_m": 0.0,
+      "max_opening_mm": {
+        "wooden_cabinet_1_top_level": -0.0,
+        "wooden_cabinet_1_middle_level": 145.0,
+        "wooden_cabinet_1_bottom_level": -0.0
+      }
+    },
+    "expert-41": {
+      "steps": 300,
+      "success": false,
+      "max_replay_error_m": 0.0,
+      "max_opening_mm": {
+        "wooden_cabinet_1_top_level": -0.0,
+        "wooden_cabinet_1_middle_level": -0.0,
+        "wooden_cabinet_1_bottom_level": 161.06
+      }
+    },
+    "expert-42": {
+      "steps": 123,
+      "success": true,
+      "max_replay_error_m": 0.0,
+      "max_opening_mm": {
+        "wooden_cabinet_1_top_level": -0.0,
+        "wooden_cabinet_1_middle_level": 146.76,
+        "wooden_cabinet_1_bottom_level": -0.0
+      }
+    },
+    "expert-43": {
+      "steps": 300,
+      "success": false,
+      "max_replay_error_m": 0.0,
+      "max_opening_mm": {
+        "wooden_cabinet_1_top_level": -0.0,
+        "wooden_cabinet_1_middle_level": -0.0,
+        "wooden_cabinet_1_bottom_level": -0.0
+      }
+    },
+    "joint-41": {
+      "steps": 147,
+      "success": true,
+      "max_replay_error_m": 0.0,
+      "max_opening_mm": {
+        "wooden_cabinet_1_top_level": -0.0,
+        "wooden_cabinet_1_middle_level": 140.15,
+        "wooden_cabinet_1_bottom_level": -0.0
+      }
+    },
+    "joint-42": {
+      "steps": 126,
+      "success": true,
+      "max_replay_error_m": 0.0,
+      "max_opening_mm": {
+        "wooden_cabinet_1_top_level": -0.0,
+        "wooden_cabinet_1_middle_level": 145.51,
+        "wooden_cabinet_1_bottom_level": -0.0
+      }
+    },
+    "joint-43": {
+      "steps": 147,
+      "success": true,
+      "max_replay_error_m": 0.0,
+      "max_opening_mm": {
+        "wooden_cabinet_1_top_level": -0.0,
+        "wooden_cabinet_1_middle_level": 146.0,
+        "wooden_cabinet_1_bottom_level": -0.0
+      }
+    }
+  },
+  "soup_7": {
+    "base": {
+      "steps": 143,
+      "success": true,
+      "max_replay_error_m": 0.0,
+      "max_lift_mm": 248.15,
+      "final_xy_mm": 19.72
+    },
+    "expert-41": {
+      "steps": 145,
+      "success": true,
+      "max_replay_error_m": 0.0,
+      "max_lift_mm": 245.97,
+      "final_xy_mm": 21.75
+    },
+    "expert-42": {
+      "steps": 151,
+      "success": true,
+      "max_replay_error_m": 0.0,
+      "max_lift_mm": 254.02,
+      "final_xy_mm": 16.32
+    },
+    "expert-43": {
+      "steps": 280,
+      "success": false,
+      "max_replay_error_m": 0.0,
+      "max_lift_mm": 236.5,
+      "final_xy_mm": 305.72
+    },
+    "joint-41": {
+      "steps": 131,
+      "success": true,
+      "max_replay_error_m": 0.0,
+      "max_lift_mm": 233.37,
+      "final_xy_mm": 30.93
+    },
+    "joint-42": {
+      "steps": 174,
+      "success": true,
+      "max_replay_error_m": 0.0,
+      "max_lift_mm": 256.27,
+      "final_xy_mm": 21.9
+    },
+    "joint-43": {
+      "steps": 280,
+      "success": false,
+      "max_replay_error_m": 0.0,
+      "max_lift_mm": 238.75,
+      "final_xy_mm": 37.49
+    }
+  }
+}
